@@ -1,12 +1,25 @@
 const express = require("express")
 const db = require("../db")
+const { auth } = require("../middleware/auth")
 
 const router = express.Router()
 
+router.use(auth)
+
+function isAdmin(user) {
+    return user?.role == "admin"
+}
+
 router.get("/", (req, res) => {
-    const projects = db.prepare("SELECT * FROM projects ORDER BY id").all()
+    const projects = isAdmin(req.user) 
+    ? db.prepare("SELECT * FROM projects ORDER BY id").all() 
+    : db
+        .prepare("SELECT * FROM projects WHERE user_id - ? ORDER BY id") 
+        .all(req.user.id)
     res.json(projects)
 })
+
+
 
 router.post("/", (req, res) => {
     const title = String(req.body?.title ?? "").trim()
@@ -15,8 +28,8 @@ router.post("/", (req, res) => {
     }
 
     const result = db
-        .prepare("INSERT INTO projects (title) values (?)")
-        .run(title)
+        .prepare("INSERT INTO projects (title, user_id) values (?, ?)")
+        .run(title, req.user.id)
 
     const project = db
         .prepare("SELECT * FROM projects WHERE id = ?")

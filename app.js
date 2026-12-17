@@ -1,6 +1,7 @@
 const express = require('express')
 const projectsRouter = require("./routes/projects")
 const tasksRouter = require("./routes/tasks")
+const authRouter = require("./routes/auth")
 const app = express()
 
 app.use(express.json())
@@ -19,6 +20,7 @@ app.get('/api', (req, res) => {
     res.json({ message: "Service is healthy" })
 })
 
+app.use('/api/auth', authRouter)
 app.use('/api/projects', projectsRouter)
 app.use('/api/tasks', tasksRouter)
 
